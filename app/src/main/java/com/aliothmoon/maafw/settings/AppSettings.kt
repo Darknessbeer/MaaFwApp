@@ -25,6 +25,10 @@ data class AppSettings(
     @PrefKey(default = "false")
     val skipShizukuCheck: String = "false",
 
+    /** 首次启动的「使用声明 / 教程」弹窗：勾了不再显示并关闭后为 true */
+    @PrefKey(default = "false")
+    val onboardingDismissed: String = "false",
+
     /** Shizuku 管理器的包名；有 ROM 内置了自己的分发，允许指到别处 */
     @PrefKey(default = ShizukuInstallHelper.SHIZUKU_PACKAGE)
     val shizukuLaunchPackage: String = ShizukuInstallHelper.SHIZUKU_PACKAGE,

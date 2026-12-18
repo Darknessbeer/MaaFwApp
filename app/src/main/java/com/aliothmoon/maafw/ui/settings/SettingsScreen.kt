@@ -168,6 +168,7 @@ fun SettingsScreen(
                 PiSection(onIntent)
                 OtherSection(state, settingsState, onIntent, onSettingsIntent)
                 AboutSection(state)
+                CreditsSection()
                 PoweredByFooter()
             }
         }

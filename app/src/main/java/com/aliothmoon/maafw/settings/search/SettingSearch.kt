@@ -32,6 +32,7 @@ object SettingsSections {
     const val PI = "settings.pi"
     const val OTHER = "settings.other"
     const val ABOUT = "settings.about"
+    const val CREDITS = "settings.credits"
 
     const val PI_PREFIX = "pi."
     const val PI_GLOBAL = "${PI_PREFIX}global"

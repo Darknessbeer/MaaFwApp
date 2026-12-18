@@ -265,11 +265,20 @@ internal fun FullscreenPreview(
         onDispose { controller?.show(WindowInsetsCompat.Type.systemBars()) }
     }
 
-    // 虚拟屏是横的，竖着看只有中间一条；退出时还原用户原本的方向设置
-    DisposableEffect(activity) {
+    // 方向跟随画面本身：横屏资源全屏时横屏，竖屏资源（如 1080x1920）保持竖屏，
+    // 否则竖屏游戏会被硬翻成横屏，画面只剩中间一条；退出时还原进来前的方向设置
+    DisposableEffect(activity, resolution) {
         val original = activity?.requestedOrientation
-        if (activity?.resources?.configuration?.orientation != Configuration.ORIENTATION_LANDSCAPE) {
-            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        val landscape = resolution.width > resolution.height
+        val target = if (landscape) {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+        }
+        val current = activity?.resources?.configuration?.orientation
+        val want = if (landscape) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
+        if (current != want) {
+            activity?.requestedOrientation = target
         }
         onDispose { if (original != null) activity.requestedOrientation = original }
     }

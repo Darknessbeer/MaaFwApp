@@ -61,7 +61,7 @@ class GameFpsAdvisor(
         const val DEFAULT_WINDOW_SIZE = 15
         const val DEFAULT_MIN_FRACTION = 0.8f
         const val DEFAULT_MAX_IDLE_STREAK = 3
-        const val LOW_FPS = 30f
-        const val DEGRADED_FPS = 50f
+        const val LOW_FPS = 15f
+        const val DEGRADED_FPS = 25f
     }
 }

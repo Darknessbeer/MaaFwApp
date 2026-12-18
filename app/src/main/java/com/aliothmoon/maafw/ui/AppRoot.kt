@@ -115,6 +115,7 @@ import com.aliothmoon.maafw.session.SessionIntent
 import com.aliothmoon.maafw.session.SessionViewModel
 import com.aliothmoon.maafw.session.TaskSurface
 import com.aliothmoon.maafw.settings.SettingsIntent
+import com.aliothmoon.maafw.settings.AppSettingsManager
 import com.aliothmoon.maafw.settings.SettingsEffect
 import com.aliothmoon.maafw.settings.SettingsViewModel
 import com.aliothmoon.maafw.theme.MaaDesignTokens
@@ -217,6 +218,7 @@ fun AppRoot(
     screenSaverManager: ScreenSaverOverlayManager = koinInject(),
     searchNavigator: SettingSearchNavigator = koinInject(),
     wallpaperStore: WallpaperStore = koinInject(),
+    appSettingsManager: AppSettingsManager = koinInject(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val scheduleState by scheduleViewModel.uiState.collectAsStateWithLifecycle()
@@ -451,6 +453,20 @@ fun AppRoot(
         }
 
         // 刻意不进快照：只在测量里读写，做成 State 就是测量期写入引发的重组
+        // 首次启动：使用声明 + 教程，滚到底并停留 5 秒后才能关闭 / 勾选不再显示
+        val onboardingDismissed by appSettingsManager.onboardingDismissed.collectAsStateWithLifecycle()
+        var onboardingClosed by rememberSaveable { mutableStateOf(false) }
+        if (!onboardingDismissed && !onboardingClosed) {
+            OnboardingDialog(
+                onClose = { dontShowAgain ->
+                    onboardingClosed = true
+                    if (dontShowAgain) {
+                        scope.launch { appSettingsManager.setOnboardingDismissed(true) }
+                    }
+                },
+            )
+        }
+
         val fullWindow = remember { intArrayOf(0, 0) }
 
         val wallpaperImage by wallpaperStore.image.collectAsStateWithLifecycle()

@@ -58,6 +58,8 @@ class RunLogRecorder(
 
     private val _lastFocus = MutableStateFlow<String?>(null)
     private val _lastPipelineNode = MutableStateFlow<String?>(null)
+    /** focus 归属的节点名：它自己的 PipelineNode 回调不该把刚弹出的提示顶掉，之后别的节点才顶 */
+    private var lastFocusNode: String? = null
     private val _liveUpdateStatus = MutableStateFlow<String?>(null)
     val liveUpdateStatus: StateFlow<String?> = _liveUpdateStatus.asStateFlow()
 
@@ -257,11 +259,17 @@ class RunLogRecorder(
                 // Progress 行就是 contentText 的 done/total · label，再当 status 会叠一遍
                 _lastPipelineNode.value = null
                 _lastFocus.value = null
+                lastFocusNode = null
                 _liveUpdateStatus.value = null
             }
             is RunnerEvent.Callback -> {
                 PipelineNodeStatus.nameOf(event.message, event.details)?.let {
                     _lastPipelineNode.value = it
+                    // focus 只在它自己那条节点上有效：之后换成别的 pipeline 节点就把提示退掉
+                    if (_lastFocus.value != null && it != lastFocusNode) {
+                        _lastFocus.value = null
+                        lastFocusNode = null
+                    }
                     refreshLiveStatus()
                 }
             }
@@ -271,6 +279,7 @@ class RunLogRecorder(
                     ?.trim()
                     ?.let {
                         _lastFocus.value = it
+                        lastFocusNode = event.focus.placeholders["name"]
                         refreshLiveStatus()
                     }
             }
@@ -350,6 +359,7 @@ class RunLogRecorder(
     private fun resetLiveStatus() {
         _lastUserFacing.value = null
         _lastFocus.value = null
+        lastFocusNode = null
         _lastPipelineNode.value = null
         _liveUpdateStatus.value = null
     }

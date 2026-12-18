@@ -124,6 +124,9 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
     private val _skipShizukuCheck = MutableStateFlow(defaults.skipShizukuCheck.toBoolean())
     val skipShizukuCheck: StateFlow<Boolean> = _skipShizukuCheck.asStateFlow()
 
+    private val _onboardingDismissed = MutableStateFlow(defaults.onboardingDismissed.toBoolean())
+    val onboardingDismissed: StateFlow<Boolean> = _onboardingDismissed.asStateFlow()
+
     private val _shizukuLaunchPackage = MutableStateFlow(defaults.shizukuLaunchPackage)
     val shizukuLaunchPackage: StateFlow<String> = _shizukuLaunchPackage.asStateFlow()
 
@@ -222,6 +225,7 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
             settings.collect { s ->
                 _startupBackend.value = parseBackend(s.startupBackend)
                 _skipShizukuCheck.value = s.skipShizukuCheck.toBoolean()
+                _onboardingDismissed.value = s.onboardingDismissed.toBoolean()
                 _shizukuLaunchPackage.value = s.shizukuLaunchPackage
                 _shizukuShortcutEnabled.value = s.shizukuShortcutEnabled.toBoolean()
                 _runMode.value = parseRunMode(s.runMode)
@@ -262,6 +266,10 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
 
     suspend fun setSkipShizukuCheck(skip: Boolean) = with(AppSettingsSchema) {
         context.dataStore.edit { it[skipShizukuCheck] = skip.toString() }
+    }
+
+    suspend fun setOnboardingDismissed(dismissed: Boolean) = with(AppSettingsSchema) {
+        context.dataStore.edit { it[onboardingDismissed] = dismissed.toString() }
     }
 
     suspend fun setShizukuLaunchPackage(packageName: String) = with(AppSettingsSchema) {

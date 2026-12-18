@@ -6,9 +6,12 @@ import com.aliothmoon.maafw.ui.settings.search.pendingSearchLocation
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import android.graphics.Rect
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +28,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -33,6 +37,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.aliothmoon.maafw.R
@@ -139,6 +145,14 @@ private fun TasksContent(
     modifier: Modifier = Modifier,
 ) {
     var showQuickOptions by rememberSaveable { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableStateOf(TasksTab.Tasks) }
+    var handledLogRequest by rememberSaveable { mutableIntStateOf(runLogRequest) }
+    LaunchedEffect(runLogRequest) {
+        if (runLogRequest != handledLogRequest) {
+            handledLogRequest = runLogRequest
+            tab = TasksTab.Log
+        }
+    }
     // 设置搜索点中的是快捷面板里的项：面板是本页的局部状态，只能由本页自己打开
     val searchLocation = pendingSearchLocation()
     LaunchedEffect(searchLocation) {
@@ -205,33 +219,53 @@ private fun TasksContent(
                     .padding(padding)
                     .padding(horizontal = MaaDesignTokens.Spacing.lg),
             ) {
-                Column(
+                LivePreview(
+                    resolution = state.previewResolution,
+                    running = state.runner.phase.isBusy,
+                    watchdogState = state.watchdogState,
+                    content = previewContent.takeUnless { pipActive },
+                    onEnterFullscreen = onEnterFullscreen,
                     modifier = Modifier
-                        .weight(1f)
+                        .fillMaxWidth()
+                        .weight(3f)
                         .padding(top = MaaDesignTokens.Spacing.md),
-                    verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.md),
-                ) {
-                    LivePreview(
-                        resolution = state.previewResolution,
-                        running = state.runner.phase.isBusy,
-                        watchdogState = state.watchdogState,
-                        content = previewContent.takeUnless { pipActive },
-                        onEnterFullscreen = onEnterFullscreen,
+                    // 小窗里这张卡缩成了巴掌大，别拿它的坐标覆盖 sourceRectHint
+                    onBoundsChanged = { if (!pipActive) previewBounds.value = it },
+                )
+                TasksTabRow(
+                    selected = tab,
+                    onSelect = { tab = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = MaaDesignTokens.Spacing.xs),
+                )
+                when (tab) {
+                    TasksTab.Tasks -> TaskWorkspaceMaa(
+                        state = state,
+                        onIntent = onIntent,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(3f),
-                        // 小窗里这张卡缩成了巴掌大，别拿它的坐标覆盖 sourceRectHint
-                        onBoundsChanged = { if (!pipActive) previewBounds.value = it },
+                            .weight(7f)
+                            .padding(top = MaaDesignTokens.Spacing.xs),
                     )
-                    TaskWorkspace(
+
+                    TasksTab.Status -> RunStatusPanel(
                         state = state,
-                        runLog = runLog,
-                        runLogRequest = runLogRequest,
-                        onExportLogs = onExportLogs,
-                        onIntent = onIntent,
-                        showLogToggle = true,
-                        backEnabled = backEnabled,
-                        modifier = Modifier.weight(7f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(7f)
+                            .padding(top = MaaDesignTokens.Spacing.xs),
+                    )
+
+                    TasksTab.Log -> RunLogPanel(
+                        entries = runLog,
+                        running = state.configurationLocked,
+                        onExport = onExportLogs,
+                        onClear = { onIntent(SessionIntent.ClearRunLog) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(7f)
+                            .padding(top = MaaDesignTokens.Spacing.xs),
                     )
                 }
                 Spacer(Modifier.height(MaaDesignTokens.Spacing.xs))
@@ -257,3 +291,48 @@ private fun TasksContent(
 
 /** 主导航滑动时预览坐标逐帧在变；停稳这么久才把它设给系统 */
 private const val BOUNDS_SETTLE_MS = 150L
+
+private enum class TasksTab { Tasks, Status, Log }
+
+@Composable
+private fun TasksTabRow(
+    selected: TasksTab,
+    onSelect: (TasksTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TasksTab.values().forEach { tab ->
+            val active = tab == selected
+            val label = when (tab) {
+                TasksTab.Tasks -> stringResource(R.string.nav_tasks)
+                TasksTab.Status -> stringResource(R.string.tasks_tab_status)
+                TasksTab.Log -> stringResource(R.string.tasks_log)
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(
+                        if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                    )
+                    .clickable { onSelect(tab) }
+                    .padding(vertical = MaaDesignTokens.Spacing.sm),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (active) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
+        }
+    }
+}
