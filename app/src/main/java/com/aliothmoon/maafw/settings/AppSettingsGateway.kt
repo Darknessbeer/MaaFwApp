@@ -43,6 +43,10 @@ interface AppSettingsGateway {
     val saveOnError: StateFlow<Boolean>
     suspend fun setSaveOnError(enabled: Boolean)
 
+    /** NCNN 推理开关；每轮开始前现读，随运行计划传给特权进程 */
+    val ncnnInference: StateFlow<Boolean>
+    suspend fun setNcnnInference(enabled: Boolean)
+
     val themeStyle: StateFlow<ThemeStyle>
     suspend fun setThemeStyle(style: ThemeStyle)
 

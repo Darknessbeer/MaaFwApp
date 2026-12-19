@@ -548,6 +548,15 @@ private fun OtherSection(
                 },
             )
         }
+        SettingSearchTarget(SettingAnchors.NCNN_INFERENCE) {
+            MaaSettingSwitchRow(
+                title = stringResource(R.string.settings_ncnn_inference),
+                icon = MaaIcons.Wrench,
+                info = stringResource(R.string.settings_ncnn_inference_desc),
+                checked = settingsState.ncnnInference,
+                onCheckedChange = { onSettingsIntent(SettingsIntent.SetNcnnInference(it)) },
+            )
+        }
         if (PipController.isSupported(LocalContext.current)) {
             SettingSearchTarget(SettingAnchors.PIP_ON_HOME) {
                 MaaSettingSwitchRow(

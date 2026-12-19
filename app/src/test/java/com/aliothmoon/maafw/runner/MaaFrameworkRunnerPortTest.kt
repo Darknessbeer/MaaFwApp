@@ -103,6 +103,7 @@ class MaaFrameworkRunnerPortTest {
         saveOnError: () -> Boolean = { true },
         resolutionPreset: () -> ResolutionPreset = { ResolutionPresets.builtIn.first() },
         debugMode: () -> Boolean = { false },
+        ncnnInference: () -> Boolean = { true },
     ): Pair<MaaFrameworkRunnerPort, FakePrivilegedServicePort> {
         val installer = mockk<PiInstaller>()
         every { installer.installedDir() } returns temp.newFolder("pi")
@@ -114,6 +115,7 @@ class MaaFrameworkRunnerPortTest {
             resolutionPreset = resolutionPreset,
             debugMode = debugMode,
             saveOnError = saveOnError,
+            ncnnInference = ncnnInference,
             scope = scope.backgroundScope,
             servicePort = servicePort,
             textInputSink = { textInputSink },
@@ -154,6 +156,40 @@ class MaaFrameworkRunnerPortTest {
         advanceUntilIdle()
 
         assertFalse(service.saveOnError)
+    }
+
+    /** NCNN 开关每轮现读：两轮之间改了设置，特权进程要按新值重建资源 */
+    @Test
+    fun `ncnn inference setting is on in the run plan by default`() = runTest(dispatcher) {
+        val service = FakePrivilegedService()
+        val (runner, _) = port(this, service)
+
+        assertEquals(RunnerCommandResult.Accepted, runner.start(plan(), "e1"))
+        advanceUntilIdle()
+
+        val payload = runPlanWireJson.decodeFromString(RunPlanPayload.serializer(), service.lastRunPlanJson!!)
+        assertEquals(true, payload.ncnnInference)
+    }
+
+    @Test
+    fun `turning ncnn inference off reaches the privileged process`() = runTest(dispatcher) {
+        val service = FakePrivilegedService()
+        val (runner, _) = port(this, service, ncnnInference = { false })
+
+        assertEquals(RunnerCommandResult.Accepted, runner.start(plan(), "e1"))
+        advanceUntilIdle()
+
+        val payload = runPlanWireJson.decodeFromString(RunPlanPayload.serializer(), service.lastRunPlanJson!!)
+        assertEquals(false, payload.ncnnInference)
+    }
+
+    @Test
+    fun `a run plan written before the switch existed decodes with ncnn on`() {
+        val legacy = """{"resourcePaths":[],"screenWidth":720,"screenHeight":1280,"tasks":[]}"""
+
+        val payload = runPlanWireJson.decodeFromString(RunPlanPayload.serializer(), legacy)
+
+        assertEquals(true, payload.ncnnInference)
     }
 
     /** dpi 跟着预设走，不再是写死的常量 */

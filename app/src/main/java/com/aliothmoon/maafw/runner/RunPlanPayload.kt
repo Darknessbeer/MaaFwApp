@@ -33,6 +33,12 @@ data class RunPlanPayload(
      * 特权进程侧还会补 `PI_CLIENT_MAAFW_VERSION`
      */
     val piEnv: Map<String, String> = emptyMap(),
+    /**
+     * 推理后端：开 = NCNN（fp16，模型由 PI 随包分发），关 = 框架默认的 onnxruntime
+     *
+     * 后端变了资源必须重建（见 [com.aliothmoon.maafw.remote.MaaRunner] 的 prepare），所以它是本轮计划的一部分
+     */
+    val ncnnInference: Boolean = true,
 )
 
 @Serializable
@@ -76,6 +82,7 @@ object PrepareFailureCode {
     const val DISPLAY_NOT_STARTED = "display-not-started"
     const val RESOURCE_CREATE = "resource-create"
     const val RESOURCE_LOAD = "resource-load"
+    const val INFERENCE_BACKEND = "inference-backend"
     const val CONTROLLER_CREATE = "controller-create"
     const val CONTROLLER_CONNECT = "controller-connect"
     const val TASKER_CREATE = "tasker-create"

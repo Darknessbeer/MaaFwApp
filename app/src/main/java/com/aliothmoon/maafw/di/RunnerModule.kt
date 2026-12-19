@@ -78,6 +78,7 @@ val runnerModule = module {
             resolutionPreset = get<AppSettingsManager>().resolutionPreset::value,
             debugMode = get<AppSettingsManager>().debugMode::value,
             saveOnError = get<AppSettingsManager>().saveOnError::value,
+            ncnnInference = get<AppSettingsManager>().ncnnInference::value,
             scope = get(named<AppCoroutineScope>()),
             servicePort = get(),
             textInputSink = { get<AccessibilityTextInputSink>() },

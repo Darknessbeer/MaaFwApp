@@ -78,6 +78,12 @@ class FakeAppSettingsGateway : AppSettingsGateway {
         saveOnError.value = enabled
     }
 
+    override val ncnnInference = MutableStateFlow(true)
+
+    override suspend fun setNcnnInference(enabled: Boolean) {
+        ncnnInference.value = enabled
+    }
+
     override val themeStyle = MutableStateFlow(ThemeStyle.DEFAULT)
 
     override suspend fun setThemeStyle(style: ThemeStyle) {

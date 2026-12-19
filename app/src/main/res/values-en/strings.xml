@@ -126,6 +126,8 @@
     <string name="settings_section_other">Other</string>
     <string name="settings_pip_on_home">Auto picture-in-picture while running</string>
     <string name="settings_pip_on_home_desc">While a background-mode task is running and you are on the Tasks page, pressing Home or swiping to the desktop shrinks the app into a picture-in-picture window showing the virtual display. The target app cannot be controlled inside the window</string>
+    <string name="settings_ncnn_inference">NCNN inference acceleration (experimental)</string>
+    <string name="settings_ncnn_inference_desc">Runs text recognition on ncnn with fp16 for faster recognition. Turn this off if recognition misbehaves to go back to the previous engine; takes effect on the next run</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_style">Theme style</string>
     <string name="settings_follow_system">System default</string>
@@ -512,6 +514,7 @@
     <string name="msg_prepare_capture_not_started">Main display capture not started</string>
     <string name="msg_prepare_display_not_started">Virtual display not started</string>
     <string name="msg_prepare_resource">Failed to load resources</string>
+    <string name="msg_prepare_inference_backend">Failed to enable NCNN inference. Turn off \"NCNN inference acceleration\" in Settings and try again</string>
     <string name="msg_prepare_controller">Controller connection failed</string>
     <string name="msg_prepare_tasker">Failed to initialize the task executor</string>
     <string name="msg_prepare_agent_sinks">Failed to register agent events</string>
@@ -630,6 +633,7 @@
     <string name="run_log_task_starting">Task started: %1$s</string>
     <string name="run_log_task_succeeded">Task completed: %1$s</string>
     <string name="run_log_task_failed">Task failed: %1$s</string>
+    <string name="run_log_task_cancelled">Task stopped: %1$s</string>
     <string name="run_log_task_elapsed">%1$s (took %2$s)</string>
     <string name="run_log_elapsed_hms">%1$dh %2$dm %3$ds</string>
     <string name="run_log_elapsed_ms">%1$dm %2$ds</string>
@@ -681,6 +685,7 @@
     <string name="log_export_title">Export logs</string>
     <string name="log_export_share">Share</string>
     <string name="log_export_save">Save to device</string>
+    <string name="log_export_save_all">Save all logs to device</string>
     <string name="log_export_running">Packing…</string>
     <string name="log_export_failed">Export failed</string>
     <string name="log_export_saved">Saved as %1$s</string>

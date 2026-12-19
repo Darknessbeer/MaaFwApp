@@ -34,6 +34,9 @@ interface MaaFrameworkLibrary : Library {
 
     fun MaaResourceClear(res: Pointer?): Byte
 
+    /** `MaaBool MaaResourceSetOption(MaaResource res, MaaResOption key, MaaOption value, MaaOptionValSize val_size)` */
+    fun MaaResourceSetOption(res: Pointer?, key: Int, value: Pointer?, valSize: Long): Byte
+
     // ── Controller ──
 
     fun MaaAndroidNativeControllerCreate(configJson: String): Pointer?
@@ -123,7 +126,10 @@ object MaaStatus {
     const val SUCCEEDED = 3000
     const val FAILED = 4000
 
-    fun isDone(status: Int): Boolean = status == SUCCEEDED || status == FAILED
+    /** v6.0 起被停的任务回这个；终态回调仍用 Succeeded / Failed 的消息名，要看 details 的 `status` */
+    const val CANCELLED = 6000
+
+    fun isDone(status: Int): Boolean = status == SUCCEEDED || status == FAILED || status == CANCELLED
 }
 
 /** 本项目用到的 `MaaGlobalOptionEnum` */
@@ -133,6 +139,21 @@ object MaaGlobalOption {
     const val STDOUT_LEVEL = 4
     const val DEBUG_MODE = 6
     const val SAVE_ON_ERROR = 7
+}
+
+/** 本项目用到的 `MaaResOptionEnum` */
+object MaaResOption {
+    /** value: `MaaInferenceExecutionProvider`，int32；必须在第一次 `MaaResourcePost*` 之前设置 */
+    const val INFERENCE_EXECUTION_PROVIDER = 2
+}
+
+/** 本项目用到的 `MaaInferenceExecutionProviderEnum` */
+object MaaInferenceExecutionProvider {
+    /**
+     * Android only, CPU only, and never picked by `Auto`.
+     * Needs ncnn model files next to the onnx ones: there is no fallback to onnxruntime.
+     */
+    const val NCNN = 6
 }
 
 /** `MaaLoggingLevelEnum` */
@@ -160,6 +181,7 @@ object MaaMsg {
     const val NODE_PIPELINE_NODE_STARTING = "Node.PipelineNode.Starting"
     const val NODE_PIPELINE_NODE_SUCCEEDED = "Node.PipelineNode.Succeeded"
     const val NODE_PIPELINE_NODE_FAILED = "Node.PipelineNode.Failed"
+    const val NODE_PIPELINE_NODE_CANCELLED = "Node.PipelineNode.Cancelled"
 
     const val NODE_ACTION_STARTING = "Node.Action.Starting"
     const val NODE_ACTION_SUCCEEDED = "Node.Action.Succeeded"

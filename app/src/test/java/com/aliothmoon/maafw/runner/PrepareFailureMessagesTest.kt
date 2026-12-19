@@ -12,6 +12,10 @@ class PrepareFailureMessagesTest {
     fun `known codes map to localized text`() {
         assertEquals(uiTextOf(R.string.msg_prepare_resource), prepareFailureText(PrepareFailureCode.RESOURCE_LOAD))
         assertEquals(uiTextOf(R.string.msg_prepare_tasker), prepareFailureText(PrepareFailureCode.TASKER_BIND))
+        assertEquals(
+            uiTextOf(R.string.msg_prepare_inference_backend),
+            prepareFailureText(PrepareFailureCode.INFERENCE_BACKEND),
+        )
     }
 
     /** 两端版本不一致时特权侧可能回新码：原样显示，好过一句笼统的「执行失败」 */

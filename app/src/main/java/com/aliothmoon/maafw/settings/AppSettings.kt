@@ -84,6 +84,15 @@ data class AppSettings(
     @PrefKey(default = "true")
     val saveOnError: String = "true",
 
+    /**
+     * NCNN 推理（实验性）：OCR 改用 ncnn 并开 fp16，用来替代 onnxruntime 的 CPU 路径、提高识别速度
+     *
+     * 默认开。ncnn 模型随 PI 分发，识别效果不对时关掉回到 onnxruntime；下一轮运行生效。
+     * 只在本机有效，不随配置导出：它是出问题时的退路，不该被一份备份重新打开
+     */
+    @PrefKey(default = "true")
+    val ncnnInference: String = "true",
+
     /** [com.aliothmoon.maafw.theme.ThemeStyle] 的 name；DEFAULT 暖石蓝，SEMI_DESIGN 取 Semi Design 配色 */
     @PrefKey(default = "DEFAULT")
     val themeStyle: String = "DEFAULT",
