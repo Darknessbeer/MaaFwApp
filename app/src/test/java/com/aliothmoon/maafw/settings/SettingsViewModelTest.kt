@@ -244,6 +244,20 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `ncnn inference toggle is stored and reflected in ui state`() = runTest {
+        val settings = FakeAppSettingsGateway()
+        val viewModel = viewModel(settings = settings)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        assertEquals(true, viewModel.uiState.value.ncnnInference)
+
+        viewModel.onIntent(SettingsIntent.SetNcnnInference(false))
+        advanceUntilIdle()
+
+        assertEquals(false, settings.ncnnInference.value)
+        assertEquals(false, viewModel.uiState.value.ncnnInference)
+    }
+
+    @Test
     fun `startup check pops prompt when update available and auto download off`() = runTest {
         var checks = 0
         val viewModel = viewModel(

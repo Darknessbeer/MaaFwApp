@@ -120,6 +120,8 @@
     <string name="settings_section_other">其他设置</string>
     <string name="settings_pip_on_home">后台运行时自动画中画</string>
     <string name="settings_pip_on_home_desc">后台模式任务运行中，停在任务页时按 Home 或手势回桌面，自动缩为画中画小窗继续显示画面。小窗内无法操作目标应用</string>
+    <string name="settings_ncnn_inference">NCNN 推理加速（实验性）</string>
+    <string name="settings_ncnn_inference_desc">文字识别改用 ncnn 并启用 fp16，速度更快。识别结果不对时关掉，回到原来的方式；下一轮运行生效</string>
     <string name="settings_theme">主题</string>
     <string name="settings_theme_style">主题风格</string>
     <string name="settings_follow_system">跟随系统</string>
@@ -504,6 +506,7 @@
     <string name="msg_prepare_capture_not_started">主屏采集未启动</string>
     <string name="msg_prepare_display_not_started">虚拟屏未启动</string>
     <string name="msg_prepare_resource">资源加载失败</string>
+    <string name="msg_prepare_inference_backend">NCNN 推理初始化失败，请在设置里关闭「NCNN 推理加速」后重试</string>
     <string name="msg_prepare_controller">控制器连接失败</string>
     <string name="msg_prepare_tasker">任务执行器初始化失败</string>
     <string name="msg_prepare_agent_sinks">Agent 事件登记失败</string>

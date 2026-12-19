@@ -64,6 +64,7 @@ object SettingAnchors {
     const val REINSTALL_PI = "pi.reinstall"
     const val BACKEND = "other.backend"
     const val RESOLUTION = "other.resolution"
+    const val NCNN_INFERENCE = "other.ncnn_inference"
     const val PIP_ON_HOME = "other.pip"
     const val TELEMETRY = "other.telemetry"
     const val ABOUT = "about.project"
@@ -194,6 +195,7 @@ object SettingSearchIndex {
         entry(R.string.pi_reinstall_title, pi, SettingAnchors.REINSTALL_PI, R.string.pi_reinstall_desc),
         entry(R.string.permission_backend, other, SettingAnchors.BACKEND, keywordsRes = R.string.search_keywords_backend),
         entry(R.string.settings_resolution, other, SettingAnchors.RESOLUTION, keywordsRes = R.string.search_keywords_resolution),
+        entry(R.string.settings_ncnn_inference, other, SettingAnchors.NCNN_INFERENCE, R.string.settings_ncnn_inference_desc),
         entry(R.string.settings_pip_on_home, other, SettingAnchors.PIP_ON_HOME, R.string.settings_pip_on_home_desc, condition = SearchCondition.PIP_SUPPORTED),
         entry(R.string.settings_telemetry, other, SettingAnchors.TELEMETRY, R.string.settings_telemetry_desc, condition = SearchCondition.TELEMETRY_DECLARED),
         entry(R.string.settings_about, about, SettingAnchors.ABOUT, keywordsRes = R.string.search_keywords_about),

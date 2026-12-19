@@ -34,6 +34,9 @@ interface MaaFrameworkLibrary : Library {
 
     fun MaaResourceClear(res: Pointer?): Byte
 
+    /** `MaaBool MaaResourceSetOption(MaaResource res, MaaResOption key, MaaOption value, MaaOptionValSize val_size)` */
+    fun MaaResourceSetOption(res: Pointer?, key: Int, value: Pointer?, valSize: Long): Byte
+
     // ── Controller ──
 
     fun MaaAndroidNativeControllerCreate(configJson: String): Pointer?
@@ -136,6 +139,21 @@ object MaaGlobalOption {
     const val STDOUT_LEVEL = 4
     const val DEBUG_MODE = 6
     const val SAVE_ON_ERROR = 7
+}
+
+/** 本项目用到的 `MaaResOptionEnum` */
+object MaaResOption {
+    /** value: `MaaInferenceExecutionProvider`，int32；必须在第一次 `MaaResourcePost*` 之前设置 */
+    const val INFERENCE_EXECUTION_PROVIDER = 2
+}
+
+/** 本项目用到的 `MaaInferenceExecutionProviderEnum` */
+object MaaInferenceExecutionProvider {
+    /**
+     * Android only, CPU only, and never picked by `Auto`.
+     * Needs ncnn model files next to the onnx ones: there is no fallback to onnxruntime.
+     */
+    const val NCNN = 6
 }
 
 /** `MaaLoggingLevelEnum` */

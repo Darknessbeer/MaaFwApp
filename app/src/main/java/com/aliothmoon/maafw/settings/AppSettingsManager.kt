@@ -171,6 +171,9 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
     private val _saveOnError = MutableStateFlow(defaults.saveOnError.toBoolean())
     override val saveOnError: StateFlow<Boolean> = _saveOnError.asStateFlow()
 
+    private val _ncnnInference = MutableStateFlow(defaults.ncnnInference.toBoolean())
+    override val ncnnInference: StateFlow<Boolean> = _ncnnInference.asStateFlow()
+
     private val _themeStyle = MutableStateFlow(parseThemeStyle(defaults.themeStyle))
     override val themeStyle: StateFlow<ThemeStyle> = _themeStyle.asStateFlow()
 
@@ -236,6 +239,7 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
                 _resolutionPreset.value = ResolutionPresets.resolve(s.resolutionPreset)
                 _debugMode.value = s.debugMode.toBoolean()
                 _saveOnError.value = s.saveOnError.toBoolean()
+                _ncnnInference.value = s.ncnnInference.toBoolean()
                 _themeStyle.value = parseThemeStyle(s.themeStyle)
                 _uiScale.value = UiScale.parse(s.uiScale)
                 _wallpaper.value = parseWallpaper(s)
@@ -310,6 +314,10 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
 
     override suspend fun setSaveOnError(enabled: Boolean): Unit = with(AppSettingsSchema) {
         context.dataStore.edit { it[saveOnError] = enabled.toString() }
+    }
+
+    override suspend fun setNcnnInference(enabled: Boolean): Unit = with(AppSettingsSchema) {
+        context.dataStore.edit { it[ncnnInference] = enabled.toString() }
     }
 
     override suspend fun setThemeStyle(style: ThemeStyle): Unit = with(AppSettingsSchema) {

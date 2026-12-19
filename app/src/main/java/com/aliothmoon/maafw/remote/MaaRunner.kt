@@ -10,6 +10,7 @@ import com.aliothmoon.maafw.maa.MaaFrameworkLibrary
 import com.aliothmoon.maafw.maa.MaaFrameworkLoader
 import com.aliothmoon.maafw.maa.MaaGlobalOption
 import com.aliothmoon.maafw.maa.MaaLoggingLevel
+import com.aliothmoon.maafw.maa.MaaResOption
 import com.aliothmoon.maafw.maa.MaaStatus
 import com.aliothmoon.maafw.remote.internal.PrimaryDisplayManager
 import com.aliothmoon.maafw.remote.internal.VirtualDisplayManager
@@ -58,6 +59,9 @@ class MaaRunner(
 
     /** 已构建的 resource 对应的路径；变了就重建 */
     private var loadedResourcePaths: List<String> = emptyList()
+
+    /** 已构建的 resource 当初选的推理后端；NCNN 开关变了同样要重建，加载开始后框架不允许切换 */
+    private var loadedNcnnInference: Boolean? = null
 
     /**
      * 已建 controller 绑定的 display_id；变了必须重建
@@ -198,6 +202,13 @@ class MaaRunner(
         val memory = Memory(Int.SIZE_BYTES.toLong())
         memory.setInt(0, value)
         return lib.MaaGlobalSetOption(key, memory, Int.SIZE_BYTES.toLong()).toInt() != 0
+    }
+
+    /** 资源选项必须在第一次 MaaResourcePost* 之前设置，加载开始后再改就晚了 */
+    private fun setResourceIntOption(lib: MaaFrameworkLibrary, res: Pointer?, key: Int, value: Int): Boolean {
+        val memory = Memory(Int.SIZE_BYTES.toLong())
+        memory.setInt(0, value)
+        return lib.MaaResourceSetOption(res, key, memory, Int.SIZE_BYTES.toLong()).toInt() != 0
     }
 
     private fun setBoolOption(lib: MaaFrameworkLibrary, key: Int, value: Boolean): Boolean {
@@ -378,10 +389,16 @@ class MaaRunner(
             } ?: return PrepareFailure.of(PrepareFailureCode.DISPLAY_NOT_STARTED, "virtual display not started")
         }
 
-        if (resource == null || loadedResourcePaths != payload.resourcePaths) {
+        if (!canReuseResource(loadedResourcePaths.takeIf { resource != null }, loadedNcnnInference, payload)) {
             releaseResource(lib)
             val res = lib.MaaResourceCreate()
                 ?: return PrepareFailure.of(PrepareFailureCode.RESOURCE_CREATE, "MaaResourceCreate failed")
+            selectInferenceBackend(payload.ncnnInference) { provider ->
+                setResourceIntOption(lib, res, MaaResOption.INFERENCE_EXECUTION_PROVIDER, provider)
+            }?.let { (code, detail) ->
+                lib.MaaResourceDestroy(res)
+                return PrepareFailure.of(code, detail)
+            }
             lib.MaaResourceAddSink(res, eventSink, null)
             payload.resourcePaths.forEach { path ->
                 val id = lib.MaaResourcePostBundle(res, path)
@@ -392,6 +409,7 @@ class MaaRunner(
             }
             resource = res
             loadedResourcePaths = payload.resourcePaths
+            loadedNcnnInference = payload.ncnnInference
         }
 
         prepareAgents(lib, payload)?.let { return it }
@@ -720,6 +738,7 @@ class MaaRunner(
         resource?.let(lib::MaaResourceDestroy)
         resource = null
         loadedResourcePaths = emptyList()
+        loadedNcnnInference = null
     }
 
     private inline fun notify(block: IMaaRunnerCallback.() -> Unit) {

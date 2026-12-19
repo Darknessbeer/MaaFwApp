@@ -64,6 +64,8 @@ class MaaFrameworkRunnerPort(
     private val debugMode: () -> Boolean,
     /** 同上：出错存图可能两轮之间被改，每轮 setup 后现读 */
     private val saveOnError: () -> Boolean,
+    /** 同上：NCNN 推理开关可能两轮之间被改，随本轮计划传给特权进程 */
+    private val ncnnInference: () -> Boolean,
     private val scope: CoroutineScope,
     private val servicePort: PrivilegedServicePort,
     /** 取值函数而不是实例：sink → RunJournal → FocusDispatcher → RunnerPort 成环，构造时解析会栈溢出 */
@@ -469,6 +471,7 @@ class MaaFrameworkRunnerPort(
             } else {
                 mapOf(PiAgentEnv.USER_DATA_DIR_KEY to piRoot.absolutePath) + plan.piEnv
             },
+            ncnnInference = ncnnInference(),
         )
         if (!service.startRun(runPlanWireJson.encodeToString(payload))) {
             return uiTextOf(R.string.msg_reject_service_rejected)

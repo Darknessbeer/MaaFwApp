@@ -125,6 +125,8 @@ class SettingsViewModel(
         )
     }.combine(appSettings.uiScale) { base, uiScale ->
         base.copy(uiScale = uiScale)
+    }.combine(appSettings.ncnnInference) { base, ncnnInference ->
+        base.copy(ncnnInference = ncnnInference)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -191,6 +193,10 @@ class SettingsViewModel(
 
             is SettingsIntent.SetUiScale -> viewModelScope.launch {
                 appSettings.setUiScale(intent.scale)
+            }
+
+            is SettingsIntent.SetNcnnInference -> viewModelScope.launch {
+                appSettings.setNcnnInference(intent.enabled)
             }
 
             SettingsIntent.CheckUpdate -> viewModelScope.launch { checkUpdate() }
